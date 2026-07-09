@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Misi Menyelamatkan Planet Vokal</title>
+  
+  <!-- Fonts & Tailwind CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fredoka: ['Fredoka', 'sans-serif'],
+            nunito: ['Nunito', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 4s ease-in-out infinite',
+            'spin-slow': 'spin 20s linear infinite',
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0) scale(1)' },
+              '50%': { transform: 'translateY(-12px) scale(1.02)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      user-select: none;
+    }
+    .title-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Deep Starry Galactic Background */
+    .galaxy-bg {
+      background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+      overflow-x: hidden;
+    }
+    .space-star {
+      position: absolute;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    /* Custom Scrollbar for Virtual File Explorer */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.5);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="galaxy-bg min-h-screen text-white flex flex-col justify-between relative overflow-hidden">
+
+  <!-- Interactive Stars Container -->
+  <div id="galaxy-stars" class="absolute inset-0 z-0"></div>
+
+  <!-- HEADER -->
+  <header class="w-full max-w-6xl mx-auto px-4 py-4 flex justify-between items-center z-10 relative">
+    <div class="flex items-center gap-3">
+      <!-- Animated Flying Rocket SVG -->
+      <div class="bg-indigo-600/90 text-white p-2.5 rounded-2xl shadow-lg border border-indigo-400/50 animate-float">
+        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 16.5c-1.5 1.26-2.5 3.19-2.5 5.5s3 1.5 5.5-2.5L18.5 8.5C21 6 22 3 22 2s-3 1-5.5 3.5z"></path>
+          <path d="M12 15l1-1"></path>
+          <path d="M9 18l1-1"></path>
+          <path d="M14 11.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0z"></path>
+        </svg>
+      </div>
+      <div>
+        <h1 class="title-font text-xl md:text-3xl font-black bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-300 to-pink-400 tracking-wider">
+          PLANET VOKAL
+        </h1>
+        <p class="text-[10px] md:text-xs text-indigo-300 font-bold tracking-widest uppercase">Misi Menyelamat Angkasa BM</p>
+      </div>
+    </div>
+
+    <!-- Live Stats Bar (Hidden on welcome & certificates) -->
+    <div id="live-stats-bar" class="hidden flex items-center gap-4 bg-slate-900/90 border border-indigo-500/30 px-4 py-2 rounded-2xl shadow-inner backdrop-blur-md">
+      <div class="flex items-center gap-1.5 text-yellow-400">
+        <i data-lucide="star" class="w-5 h-5 fill-yellow-400"></i>
+        <span id="stat-score" class="font-extrabold text-lg">0</span>
+      </div>
+      <div class="h-5 w-px bg-slate-800"></div>
+      <div class="flex items-center gap-1.5 text-rose-500">
+        <i data-lucide="heart" class="w-5 h-5 fill-rose-500"></i>
+        <span id="stat-lives" class="font-extrabold text-lg">3</span>
+      </div>
+      <div class="h-5 w-px bg-slate-800"></div>
+      <div class="hidden sm:flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-wide">
+        <span id="stat-avatar-icon">🤖</span>
+        <span id="stat-player-name">Ranger</span>
+      </div>
+    </div>
+
+    <!-- Quick Utilities -->
+    <div class="flex items-center gap-2">
+      <button id="btn-sound-toggle" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-indigo-500/20 rounded-xl transition active:scale-95" title="Pasang/Tutup Bunyi">
+        <i data-lucide="volume-2" id="sound-icon" class="w-5 h-5 text-gray-300"></i>
+      </button>
+      <button id="btn-file-explorer" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-indigo-500/20 rounded-xl transition active:scale-95 text-indigo-400 hover:text-white" title="Sistem Fail Projek">
+        <i data-lucide="folder-git" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WINDOW -->
+  <main class="flex-grow w-full max-w-5xl mx-auto px-4 py-2 flex flex-col justify-center items-center z-10 relative">
+
+    <!-- ==================== SCREEN 1: WELCOME SCREEN ==================== -->
+    <section id="screen-welcome" class="w-full max-w-md bg-slate-900/95 border-2 border-indigo-500/40 backdrop-blur-md rounded-3xl p-6 md:p-8 text-center shadow-2xl relative">
+      <div class="absolute -top-12 left-1/2 -translate-x-1/2 bg-gradient-to-tr from-indigo-600 to-purple-600 p-3.5 rounded-full shadow-lg border-4 border-slate-900">
+        <!-- SVG Animated Space Mascot Robot Voki -->
+        <svg class="w-14 h-14 animate-float" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="14" y="22" width="36" height="30" rx="10" fill="#4F46E5" stroke="#818CF8" stroke-width="3"/>
+          <circle cx="25" cy="35" r="5" fill="#22D3EE" class="animate-pulse"/>
+          <circle cx="39" cy="35" r="5" fill="#22D3EE" class="animate-pulse"/>
+          <path d="M26 44H38" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          <line x1="32" y1="22" x2="32" y2="8" stroke="#818CF8" stroke-width="4"/>
+          <circle cx="32" cy="6" r="5" fill="#EC4899"/>
+          <!-- Little Cute Robot Ears -->
+          <rect x="6" y="28" width="8" height="18" rx="3" fill="#312E81"/>
+          <rect x="50" y="28" width="8" height="18" rx="3" fill="#312E81"/>
+        </svg>
+      </div>
+
+      <div class="mt-8 mb-6">
+        <span class="bg-indigo-900/80 border border-indigo-500/40 text-indigo-300 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-widest">
+          Silibus BM Tahun 1 (7 Tahun)
+        </span>
+        <h2 class="title-font text-3xl font-black text-white tracking-wide mt-4">
+          MISI MENYELAMATKAN <br>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300">PLANET VOKAL</span>
+        </h2>
+        <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+          Konsonan Jahat telah membuang semua huruf vokal dari perkataan! Galaksi menjadi senyap sunyi. Bantu Voki mencantum semula huruf <b class="text-yellow-400">A, E, I, O, U</b>!
+        </p>
+      </div>
+
+      <!-- Setup Inputs -->
+      <div class="space-y-4 text-left">
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-wider text-cyan-400 mb-1.5">Nama Pahlawan Angkasa:</label>
+          <input type="text" id="input-name" class="w-full bg-slate-800/80 border-2 border-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-2xl px-4 py-3 text-white font-extrabold outline-none transition" placeholder="Masukkan nama anda..." maxlength="12">
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-black uppercase tracking-wider text-cyan-400 mb-1.5">Pilih Watak Ranger:</label>
+          <div class="grid grid-cols-3 gap-3">
+            <button class="avatar-option border-2 border-indigo-500 bg-indigo-950/60 p-2.5 rounded-2xl transition hover:scale-105 flex flex-col items-center" data-avatar="Voki" data-emoji="🤖">
+              <span class="text-3xl">🤖</span>
+              <span class="text-[10px] font-bold mt-1 text-indigo-200">VOKI</span>
+            </button>
+            <button class="avatar-option border-2 border-transparent bg-slate-800/80 p-2.5 rounded-2xl transition hover:scale-105 flex flex-col items-center" data-avatar="Astro" data-emoji="🧑‍🚀">
+              <span class="text-3xl">🧑‍🚀</span>
+              <span class="text-[10px] font-bold mt-1 text-slate-400">ASTRO</span>
+            </button>
+            <button class="avatar-option border-2 border-transparent bg-slate-800/80 p-2.5 rounded-2xl transition hover:scale-105 flex flex-col items-center" data-avatar="Zooky" data-emoji="👾">
+              <span class="text-3xl">👾</span>
+              <span class="text-[10px] font-bold mt-1 text-slate-400">ZOOKY</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-play-start" class="w-full mt-6 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-lg py-4 rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+        <span>MULAKAN PERJALANAN</span>
+        <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+      </button>
+
+      <!-- Educational Details -->
+      <div class="mt-4 flex justify-between items-center text-[10px] text-indigo-300 font-semibold px-1 border-t border-slate-800 pt-3">
+        <span>Sasaran: Bahasa Melayu T1</span>
+        <span>Jumlah Pemain: 1 Orang</span>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: GALAXY MAP ==================== -->
+    <section id="screen-galaxy-map" class="hidden w-full max-w-4xl flex flex-col items-center">
+      <div class="text-center mb-6">
+        <span class="bg-indigo-900/60 border border-indigo-700/60 text-indigo-300 text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wider">SASARAN BARU DIKESAN</span>
+        <h2 class="title-font text-3xl font-extrabold text-white mt-1">Sistem Galaksi Vokal</h2>
+        <p class="text-xs text-slate-300">Pilih mana-mana planet vokal untuk memulakan misi menyelamat!</p>
+      </div>
+
+      <!-- Gorgeous SVG Planets Container -->
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-6 w-full max-w-3xl px-4 py-4 justify-center items-center">
+        
+        <!-- PLANET A (Emerald Planet) -->
+        <button class="planet-selector-btn group flex flex-col items-center" data-planet="A">
+          <div class="w-24 h-24 md:w-28 md:h-28 rounded-full shadow-lg shadow-emerald-500/20 transition-all duration-300 group-hover:scale-110 active:scale-95 relative flex items-center justify-center">
+            <!-- Planet SVG -->
+            <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="url(#grad-planet-a)"/>
+              <ellipse cx="50" cy="50" rx="38" ry="10" fill="none" stroke="#6ee7b7" stroke-width="2" transform="rotate(-15 50 50)"/>
+            </svg>
+            <span class="text-4xl md:text-5xl font-black title-font text-white drop-shadow-md z-10">A</span>
+            <!-- Completed overlay -->
+            <div class="planet-done-badge hidden absolute inset-0 bg-emerald-950/80 rounded-full flex items-center justify-center z-20">
+              <i data-lucide="shield-check" class="w-12 h-12 text-emerald-400"></i>
+            </div>
+          </div>
+          <span class="mt-2 text-xs font-bold text-emerald-300 tracking-wide">Ayam & Awan</span>
+        </button>
+
+        <!-- PLANET E (Amber Gold Planet) -->
+        <button class="planet-selector-btn group flex flex-col items-center" data-planet="E">
+          <div class="w-24 h-24 md:w-28 md:h-28 rounded-full shadow-lg shadow-amber-500/20 transition-all duration-300 group-hover:scale-110 active:scale-95 relative flex items-center justify-center">
+            <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="url(#grad-planet-e)"/>
+              <circle cx="35" cy="35" r="8" fill="#fbbf24" opacity="0.4"/>
+              <circle cx="65" cy="55" r="5" fill="#fbbf24" opacity="0.4"/>
+            </svg>
+            <span class="text-4xl md:text-5xl font-black title-font text-white drop-shadow-md z-10">E</span>
+            <div class="planet-done-badge hidden absolute inset-0 bg-amber-950/80 rounded-full flex items-center justify-center z-20">
+              <i data-lucide="shield-check" class="w-12 h-12 text-amber-400"></i>
+            </div>
+          </div>
+          <span class="mt-2 text-xs font-bold text-amber-300 tracking-wide">Emak & Ekor</span>
+        </button>
+
+        <!-- PLANET I (Sky Blue Planet) -->
+        <button class="planet-selector-btn group flex flex-col items-center" data-planet="I">
+          <div class="w-24 h-24 md:w-28 md:h-28 rounded-full shadow-lg shadow-sky-500/20 transition-all duration-300 group-hover:scale-110 active:scale-95 relative flex items-center justify-center">
+            <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="url(#grad-planet-i)"/>
+              <ellipse cx="50" cy="50" rx="42" ry="6" fill="none" stroke="#38bdf8" stroke-width="2.5" transform="rotate(25 50 50)"/>
+            </svg>
+            <span class="text-4xl md:text-5xl font-black title-font text-white drop-shadow-md z-10">I</span>
+            <div class="planet-done-badge hidden absolute inset-0 bg-sky-950/80 rounded-full flex items-center justify-center z-20">
+              <i data-lucide="shield-check" class="w-12 h-12 text-sky-400"></i>
+            </div>
+          </div>
+          <span class="mt-2 text-xs font-bold text-sky-300 tracking-wide">Ikan & Ibu</span>
+        </button>
+
+        <!-- PLANET O (Rose Pink Planet) -->
+        <button class="planet-selector-btn group flex flex-col items-center" data-planet="O">
+          <div class="w-24 h-24 md:w-28 md:h-28 rounded-full shadow-lg shadow-pink-500/20 transition-all duration-300 group-hover:scale-110 active:scale-95 relative flex items-center justify-center">
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="url(#grad-planet-o)"/>
+              <ellipse cx="50" cy="50" rx="32" ry="32" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="4 4"/>
+            </svg>
+            <span class="text-4xl md:text-5xl font-black title-font text-white drop-shadow-md z-10">O</span>
+            <div class="planet-done-badge hidden absolute inset-0 bg-pink-950/80 rounded-full flex items-center justify-center z-20">
+              <i data-lucide="shield-check" class="w-12 h-12 text-pink-400"></i>
+            </div>
+          </div>
+          <span class="mt-2 text-xs font-bold text-pink-300 tracking-wide">Otak & Orang</span>
+        </button>
+
+        <!-- PLANET U (Fuchsia Purple Planet) -->
+        <button class="planet-selector-btn group flex flex-col items-center" data-planet="U">
+          <div class="w-24 h-24 md:w-28 md:h-28 rounded-full shadow-lg shadow-purple-500/20 transition-all duration-300 group-hover:scale-110 active:scale-95 relative flex items-center justify-center">
+            <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="url(#grad-planet-u)"/>
+              <ellipse cx="50" cy="50" rx="46" ry="12" fill="none" stroke="#c084fc" stroke-width="1" transform="rotate(-40 50 50)"/>
+            </svg>
+            <span class="text-4xl md:text-5xl font-black title-font text-white drop-shadow-md z-10">U</span>
+            <div class="planet-done-badge hidden absolute inset-0 bg-purple-950/80 rounded-full flex items-center justify-center z-20">
+              <i data-lucide="shield-check" class="w-12 h-12 text-purple-400"></i>
+            </div>
+          </div>
+          <span class="mt-2 text-xs font-bold text-purple-300 tracking-wide">Ular & Ubat</span>
+        </button>
+      </div>
+
+      <!-- PLANET BOSS ZONE (Unlocks after 5 Planets) -->
+      <div class="mt-10 text-center w-full max-w-md">
+        <button id="btn-boss-gate" class="w-full relative group opacity-50 cursor-not-allowed bg-gradient-to-r from-red-600 via-purple-700 to-red-600 hover:from-red-500 hover:to-purple-600 text-white font-extrabold text-lg py-4.5 px-8 rounded-2xl shadow-xl shadow-red-950/40 transition-all border-2 border-red-500/40 flex items-center justify-center gap-3">
+          <span id="boss-lock-tag" class="absolute -top-3 right-4 bg-yellow-400 text-black text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-widest animate-bounce shadow">
+            TERKUNCI
+          </span>
+          <i data-lucide="skull" class="w-5 h-5 text-red-200 animate-pulse"></i>
+          <span>KUBURAN KONSONAN (BOSS)</span>
+        </button>
+        <p class="text-[10px] text-indigo-300 mt-2 font-bold uppercase tracking-wider">Mesti selamatkan kelima-lima planet di atas terlebih dahulu!</p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: PLANET GAMEPLAY ==================== -->
+    <section id="screen-gameplay" class="hidden w-full max-w-2xl bg-slate-900/95 border-2 border-indigo-500/30 backdrop-blur-md rounded-3xl p-6 md:p-8 flex flex-col items-center shadow-2xl">
+      <!-- Top Level Navigator -->
+      <div class="w-full flex justify-between items-center mb-6">
+        <button id="btn-abort-mission" class="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Undur</span>
+        </button>
+        <div class="bg-indigo-950/70 border border-indigo-500/30 text-indigo-300 px-4 py-1.5 rounded-xl text-xs font-black uppercase tracking-widest" id="gameplay-planet-name">
+          Planet A
+        </div>
+        <div class="text-xs font-bold text-slate-400">
+          Soalan: <span id="gameplay-q-index" class="text-white text-sm">1</span>/<span id="gameplay-q-total">3</span>
+        </div>
+      </div>
+
+      <!-- Question Box -->
+      <div class="w-full flex flex-col items-center text-center">
+        <!-- Cue Emoji representation with floating style -->
+        <div id="gameplay-cue-emoji" class="w-36 h-36 bg-slate-800 border-2 border-slate-700 rounded-3xl flex items-center justify-center text-7xl shadow-inner mb-6 animate-float">
+          🐓
+        </div>
+
+        <!-- Missing Word display -->
+        <div class="mb-4">
+          <span class="text-[10px] font-black tracking-widest uppercase text-indigo-400">Lengkapkan ejaan di bawah:</span>
+          <div id="gameplay-word-display" class="text-4xl md:text-5xl font-black tracking-widest text-white mt-3 flex justify-center items-center gap-2">
+            <!-- Rendered in script -->
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-400 max-w-xs mt-2 mb-8">Pilih padanan huruf vokal yang betul di bawah untuk mengisi tempat kosong!</p>
+
+        <!-- Dynamic Safe Interactive Buttons -->
+        <div id="gameplay-options-grid" class="grid grid-cols-2 gap-4 w-full max-w-md">
+          <!-- Rendered in script safely -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: BOSS BATTLE ==================== -->
+    <section id="screen-boss-battle" class="hidden w-full max-w-2xl bg-slate-950 border-2 border-red-500/40 rounded-3xl p-6 md:p-8 flex flex-col items-center shadow-2xl relative">
+      <!-- Animated Warning Top bar -->
+      <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-red-600 via-purple-600 to-red-600 animate-pulse-fast rounded-t-3xl"></div>
+
+      <!-- Boss and Player Health bars -->
+      <div class="w-full grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-indigo-950/40 p-3 rounded-2xl border border-indigo-500/20">
+          <div class="flex justify-between text-[10px] font-black uppercase text-indigo-300 mb-1">
+            <span>🛡️ Ranger Anda</span>
+            <span id="boss-player-hp-label">HP: 3/3</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-700">
+            <div id="boss-player-hp-bar" class="bg-gradient-to-r from-emerald-500 to-green-400 h-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="bg-red-950/40 p-3 rounded-2xl border border-red-500/20">
+          <div class="flex justify-between text-[10px] font-black uppercase text-red-300 mb-1">
+            <span>👾 Konsonan Boss</span>
+            <span id="boss-enemy-hp-label">HP: 5/5</span>
+          </div>
+          <div class="w-full bg-slate-800 rounded-full h-3.5 overflow-hidden border border-slate-700">
+            <div id="boss-enemy-hp-bar" class="bg-gradient-to-r from-red-600 to-rose-500 h-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Duel Representation -->
+      <div class="w-full flex justify-around items-center py-4 mb-6">
+        <div class="text-center">
+          <div class="text-6xl animate-bounce" id="boss-battle-avatar-display">🤖</div>
+          <p class="text-[10px] font-black text-indigo-300 mt-2 uppercase tracking-wide">Ranger</p>
+        </div>
+        <div class="bg-red-600 text-white font-black text-xs px-3.5 py-1.5 rounded-full border-2 border-white animate-pulse">VS</div>
+        <div class="text-center">
+          <!-- Boss Evil SVG representation -->
+          <div class="w-20 h-20 flex items-center justify-center bg-red-900/30 border border-red-500/40 rounded-full shadow shadow-red-500/20 animate-float">
+            <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
+              <path d="M12 20C12 12 24 6 32 6C40 6 52 12 52 20C52 28 44 42 32 42C20 42 12 28 12 20Z" fill="#7C3AED" stroke="#C084FC" stroke-width="2"/>
+              <ellipse cx="24" cy="20" rx="4" ry="6" fill="#EF4444"/>
+              <ellipse cx="40" cy="20" rx="4" ry="6" fill="#EF4444"/>
+              <path d="M22 32C22 32 28 26 32 26C36 26 42 32 42 32" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <path d="M10 6L18 12" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+              <path d="M54 6L46 12" stroke="#EF4444" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <p class="text-[10px] font-black text-red-300 mt-2 uppercase tracking-wide">RAJA KONSONAN</p>
+        </div>
+      </div>
+
+      <!-- Boss Question Board -->
+      <div class="w-full text-center mb-6">
+        <span class="text-[10px] font-black tracking-widest uppercase text-yellow-400 bg-yellow-950/60 border border-yellow-500/30 px-3.5 py-1.5 rounded-full">
+          CABARAN MINDA RAJA KONSONAN
+        </span>
+        <div id="boss-word-display" class="text-4xl md:text-5xl font-black tracking-widest text-white mt-5 flex justify-center items-center gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+        <p class="text-xs text-indigo-200 mt-4 font-bold" id="boss-meaning-hint">Petunjuk: Rumah tempat kita tinggal</p>
+      </div>
+
+      <!-- Boss Choices Grid -->
+      <div id="boss-options-grid" class="grid grid-cols-2 gap-4 w-full max-w-md">
+        <!-- Rendered safely inside script -->
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: GAME OVER / TAHNIAH ==================== -->
+    <section id="screen-game-over" class="hidden w-full max-w-md bg-slate-900/95 border-2 border-indigo-500/30 backdrop-blur-md rounded-3xl p-6 md:p-8 text-center flex flex-col items-center shadow-2xl">
+      <div id="over-icon-display" class="text-7xl mb-4">🏆</div>
+      <h2 id="over-title-display" class="title-font text-3xl font-black text-white">MISI SELESAI!</h2>
+      <p id="over-desc-display" class="text-xs text-slate-300 mt-2 mb-6 leading-relaxed">Tahniah! Galaksi kini bergemerlapan dengan bunyi vokal yang harmoni.</p>
+
+      <!-- Scores Board Summary -->
+      <div class="w-full bg-slate-850/80 border border-slate-700/60 rounded-2xl p-4 text-left space-y-2 mb-6">
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400 font-bold">Ranger Angkasa:</span>
+          <span id="summary-player-name" class="font-extrabold text-indigo-300 uppercase">MUHAMMAD</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400 font-bold">Markah Maksimum:</span>
+          <span id="summary-score" class="font-extrabold text-yellow-400">0 Bintang</span>
+        </div>
+        <div class="flex justify-between text-xs">
+          <span class="text-slate-400 font-bold">Planet Berjaya Dibebas:</span>
+          <span id="summary-planets" class="font-extrabold text-emerald-400">5 / 5 Planet</span>
+        </div>
+      </div>
+
+      <!-- Actions Panel -->
+      <div class="w-full space-y-3">
+        <button id="btn-claim-certificate" class="w-full bg-gradient-to-r from-yellow-500 via-amber-600 to-yellow-500 hover:from-yellow-400 hover:to-amber-500 text-black font-black text-lg py-4 rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2">
+          <i data-lucide="award" class="w-6 h-6"></i>
+          <span>DAPATKAN SIJIL MISI</span>
+        </button>
+        <button id="btn-restart-app" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-2xl border border-slate-700 transition flex items-center justify-center gap-2 text-xs">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Main Semula Dari Mula</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: CERTIFICATE ==================== -->
+    <section id="screen-certificate" class="hidden w-full max-w-3xl bg-white text-slate-900 rounded-3xl p-6 md:p-8 flex flex-col items-center shadow-2xl relative overflow-hidden">
+      <!-- Back button inside cert screen -->
+      <button id="btn-exit-cert" class="absolute top-4 right-4 bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-full transition" title="Tutup Sijil">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Beautiful Gold/Indigo Printable Certificate Frame -->
+      <div id="certificate-print-frame" class="w-full border-8 border-double border-indigo-600 p-6 md:p-12 rounded-2xl text-center relative bg-white">
+        <!-- Frame corner decoration elements -->
+        <div class="absolute top-2 left-2 w-10 h-10 border-t-4 border-l-4 border-indigo-500"></div>
+        <div class="absolute top-2 right-2 w-10 h-10 border-t-4 border-r-4 border-indigo-500"></div>
+        <div class="absolute bottom-2 left-2 w-10 h-10 border-b-4 border-l-4 border-indigo-500"></div>
+        <div class="absolute bottom-2 right-2 w-10 h-10 border-b-4 border-r-4 border-indigo-500"></div>
+
+        <!-- Space Crown Badge -->
+        <div class="mx-auto mb-4 w-16 h-16 bg-gradient-to-tr from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-md border-4 border-indigo-600">
+          <i data-lucide="award" class="w-10 h-10 text-indigo-950"></i>
+        </div>
+
+        <h3 class="font-fredoka text-[10px] tracking-widest text-indigo-600 font-extrabold uppercase">SIJIL PENGHARGAAN</h3>
+        <h2 class="font-fredoka text-2xl md:text-4xl font-black text-indigo-950 mt-1 mb-5">PENYELAMAT PLANET VOKAL</h2>
+
+        <p class="text-xs md:text-sm text-slate-600">Dengan penuh bangga diperakui bahawa:</p>
+        <h4 id="cert-display-name" class="font-fredoka text-2xl md:text-3xl font-black text-rose-600 border-b-2 border-indigo-100 py-2 my-3 max-w-md mx-auto uppercase tracking-wide">
+          Ranger
+        </h4>
+
+        <p class="text-[11px] md:text-xs text-slate-600 max-w-lg mx-auto leading-relaxed">
+          Telah dengan jayanya mengembara merentasi ruang angkasa, menyelamatkan huruf vokal <b class="text-indigo-900">A, E, I, O, U</b> pada kelima-lima planet utama, serta menumpaskan <b class="text-rose-600">Raja Konsonan</b> dalam subjek <b class="text-indigo-950">Bahasa Melayu Tahun 1</b>.
+        </p>
+
+        <!-- Dynamic Date / Signature -->
+        <div class="grid grid-cols-2 gap-6 mt-8 text-left pt-5 border-t border-slate-100 max-w-md mx-auto text-[10px] md:text-xs">
+          <div>
+            <span class="block text-slate-400 font-bold uppercase tracking-wider">Tarikh Kejayaan</span>
+            <span id="cert-display-date" class="font-bold text-slate-800">09 JULAI 2026</span>
+          </div>
+          <div class="text-right">
+            <span class="block text-slate-400 font-bold uppercase tracking-wider">Ditandatangani oleh</span>
+            <span class="font-fredoka font-bold text-indigo-600 italic">Ranger Komander Voki</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="w-full mt-6 flex gap-3 print:hidden">
+        <button id="btn-print-action" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-black py-3.5 rounded-2xl transition flex items-center justify-center gap-2">
+          <i data-lucide="printer" class="w-5 h-5"></i>
+          <span>CETAK SIJIL SEKARANG</span>
+        </button>
+        <button id="btn-exit-cert-footer" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-6 py-3.5 rounded-2xl transition text-xs">
+          Kembali
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== UTILITY MODAL 1: SYSTEM FILE EXPLORER ==================== -->
+  <div id="modal-file-explorer" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-indigo-500 rounded-3xl max-w-2xl w-full p-6 text-white relative flex flex-col h-[500px]">
+      <button id="btn-close-file-explorer" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <h3 class="title-font text-xl font-black text-cyan-400 mb-4 flex items-center gap-2">
+        <i data-lucide="folder-git" class="w-6 h-6"></i>
+        <span>Sistem Fail Projek: Planet-Vokal/</span>
+      </h3>
+
+      <!-- Folder Structure Split Panel -->
+      <div class="flex-grow grid grid-cols-5 gap-4 overflow-hidden text-xs">
+        <!-- Directory tree -->
+        <div class="col-span-2 border-r border-slate-800 pr-3 custom-scroll overflow-y-auto space-y-2.5">
+          <div class="flex items-center gap-1.5 text-indigo-300 font-black">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+            <span>Planet-Vokal/</span>
+          </div>
+          <div class="pl-4 space-y-1.5">
+            <button class="file-link flex items-center gap-1 text-slate-300 hover:text-indigo-400 font-bold active-file" data-file="index.html">
+              <i data-lucide="file-code" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>index.html</span>
+            </button>
+            <button class="file-link flex items-center gap-1 text-slate-400 hover:text-indigo-400" data-file="style.css">
+              <i data-lucide="file-code" class="w-3.5 h-3.5 text-pink-400"></i>
+              <span>style.css</span>
+            </button>
+            <button class="file-link flex items-center gap-1 text-slate-400 hover:text-indigo-400" data-file="game.js">
+              <i data-lucide="file-code" class="w-3.5 h-3.5 text-yellow-400"></i>
+              <span>game.js</span>
+            </button>
+            <div class="flex items-center gap-1 text-slate-500 font-semibold pl-1">
+              <i data-lucide="folder" class="w-3 h-3"></i>
+              <span>assets/</span>
+            </div>
+            <div class="pl-4 space-y-1 text-slate-500">
+              <div class="flex items-center gap-1">🛸 robot.png</div>
+              <div class="flex items-center gap-1">👾 boss.png</div>
+              <div class="flex items-center gap-1">🌍 planetA.png</div>
+              <div class="flex items-center gap-1">🪐 planetE.png</div>
+            </div>
+            <div class="flex items-center gap-1 text-slate-500 font-semibold pl-1">
+              <i data-lucide="folder" class="w-3 h-3"></i>
+              <span>audio/</span>
+            </div>
+            <div class="pl-4 space-y-1 text-slate-500">
+              <div class="flex items-center gap-1">🎵 bgm.mp3</div>
+              <div class="flex items-center gap-1">🔔 correct.mp3</div>
+              <div class="flex items-center gap-1">❌ wrong.mp3</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulated Source Code Viewer -->
+        <div class="col-span-3 bg-slate-950 p-3 rounded-2xl border border-slate-800 overflow-y-auto custom-scroll font-mono text-[10px] text-emerald-400 relative">
+          <div class="absolute top-2 right-2 text-slate-600 uppercase font-black tracking-wider text-[8px]" id="code-viewer-title">index.html</div>
+          <pre id="code-output-area" class="whitespace-pre-wrap leading-relaxed">
+&lt;!-- Misi Menyelamatkan Planet Vokal --&gt;
+&lt;div class="galaxy"&gt;
+  &lt;h1&gt;Bahasa Melayu Tahun 1&lt;/h1&gt;
+  &lt;canvas id="stars"&gt;&lt;/canvas&gt;
+&lt;/div>
+          </pre>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 text-slate-400 text-[10px] flex justify-between items-center">
+        <span>*Semua fail fizikal disimulasikan secara modular di dalam satu fail.</span>
+        <button id="btn-close-file-explorer-confirm" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-1.5 rounded-xl transition text-[10px]">
+          Faham
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD / HIGH SCORES (Displayed inside game overlay) -->
+  <div id="leaderboard-anchor" class="hidden absolute top-20 left-4 z-20 bg-slate-900/90 border border-indigo-500/30 p-3.5 rounded-2xl w-48 text-xs max-w-xs shadow-xl backdrop-blur-md hidden md:block">
+    <div class="flex items-center gap-1 font-bold text-cyan-400 uppercase tracking-wider mb-2 pb-1.5 border-b border-slate-800">
+      <i data-lucide="list-ordered" class="w-4 h-4"></i>
+      <span>Pahlawan Terbaik</span>
+    </div>
+    <ol id="leaderboard-list" class="space-y-1.5 font-semibold text-slate-300">
+      <li class="flex justify-between"><span>1. VokiBot</span><span class="text-yellow-400">120⭐</span></li>
+      <li class="flex justify-between"><span>2. Sarah</span><span class="text-yellow-400">90⭐</span></li>
+      <li class="flex justify-between"><span>3. Zamil</span><span class="text-yellow-400">80⭐</span></li>
+    </ol>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="w-full max-w-6xl mx-auto px-4 py-4 text-center text-[10px] text-indigo-400/60 z-10 print:hidden flex justify-between items-center border-t border-indigo-950/40">
+    <p>© 2026 Misi Menyelamatkan Planet Vokal. Dicipta untuk Pembelajaran Bahasa Melayu Tahun 1.</p>
+    <div class="flex gap-3">
+      <span>Gred: Darjah 1 (7 Tahun)</span>
+      <span>Status Kod: 100% Stabil</span>
+    </div>
+  </footer>
+
+  <!-- SVG Global Defs for Galactic Gradients -->
+  <svg class="hidden">
+    <defs>
+      <linearGradient id="grad-planet-a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#059669" />
+        <stop offset="50%" stop-color="#10b981" />
+        <stop offset="100%" stop-color="#34d399" />
+      </linearGradient>
+      <linearGradient id="grad-planet-e" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d97706" />
+        <stop offset="50%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#fbbf24" />
+      </linearGradient>
+      <linearGradient id="grad-planet-i" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0284c7" />
+        <stop offset="50%" stop-color="#0ea5e9" />
+        <stop offset="100%" stop-color="#38bdf8" />
+      </linearGradient>
+      <linearGradient id="grad-planet-o" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#db2777" />
+        <stop offset="50%" stop-color="#ec4899" />
+        <stop offset="100%" stop-color="#f472b6" />
+      </linearGradient>
+      <linearGradient id="grad-planet-u" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7c3aed" />
+        <stop offset="50%" stop-color="#8b5cf6" />
+        <stop offset="100%" stop-color="#a78bfa" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <script>
+    // --- INTEGRATED AUDIO SYNTHESIS ENGINE (Using Web Audio API for custom offline FX) ---
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      bgmInterval: null,
+
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+
+      playBgm() {
+        this.init();
+        if (this.muted || this.bgmInterval) return;
+
+        const synthNote = (freq, time, dur) => {
+          if (this.muted) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, time);
+          
+          gain.gain.setValueAtTime(0.04, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          
+          osc.start(time);
+          osc.stop(time + dur);
+        };
+
+        // Simple space ambient bass melody loop
+        const playSequence = () => {
+          const now = this.ctx.currentTime;
+          synthNote(146.83, now, 0.8);      // D3
+          synthNote(164.81, now + 0.8, 0.8);  // E3
+          synthNote(196.00, now + 1.6, 0.8);  // G3
+          synthNote(146.83, now + 2.4, 0.8);  // D3
+        };
+
+        playSequence();
+        this.bgmInterval = setInterval(playSequence, 3200);
+      },
+
+      stopBgm() {
+        if (this.bgmInterval) {
+          clearInterval(this.bgmInterval);
+          this.bgmInterval = null;
+        }
+      },
+
+      playFX(freqs, type = 'sine', dur = 0.25) {
+        this.init();
+        if (this.muted) return;
+        const now = this.ctx.currentTime;
+
+        freqs.forEach((freq, index) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + (index * 0.08));
+
+          gain.gain.setValueAtTime(0.12, now + (index * 0.08));
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (index * 0.08) + dur);
+
+          osc.start(now + (index * 0.08));
+          osc.stop(now + (index * 0.08) + dur);
+        });
+      },
+
+      playCorrect() {
+        this.playFX([523.25, 659.25, 783.99, 1046.50], 'sine', 0.3); // C major chord up
+      },
+
+      playWrong() {
+        this.playFX([220.00, 146.83], 'sawtooth', 0.4); // Descending heavy drone
+      },
+
+      playClick() {
+        this.playFX([600], 'triangle', 0.08);
+      },
+
+      playWin() {
+        this.playFX([523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50], 'sine', 0.4);
+      },
+
+      playBossHit() {
+        this.playFX([300, 100, 50], 'sawtooth', 0.5); // Heavy impact
+      }
+    };
+
+    // --- IMMUTABLE MULTIPLE CHOICE LEVEL DATA ---
+    const PLANET_DATA = {
+      'A': [
+        {
+          word: 'AYAM',
+          display: '_ Y A M',
+          emoji: '🐓',
+          options: [
+            { text: 'A', isCorrect: true },
+            { text: 'U', isCorrect: false }
+          ]
+        },
+        {
+          word: 'AWAN',
+          display: '_ W _ N',
+          emoji: '☁️',
+          options: [
+            { text: 'A & A', isCorrect: true },
+            { text: 'E & O', isCorrect: false }
+          ]
+        },
+        {
+          word: 'MATA',
+          display: 'M _ T _',
+          emoji: '👁️',
+          options: [
+            { text: 'A & A', isCorrect: true },
+            { text: 'I & U', isCorrect: false }
+          ]
+        }
+      ],
+      'E': [
+        {
+          word: 'EMAK',
+          display: '_ M _ K',
+          emoji: '👩',
+          options: [
+            { text: 'E & A', isCorrect: true },
+            { text: 'O & I', isCorrect: false }
+          ]
+        },
+        {
+          word: 'EKOR',
+          display: '_ K _ R',
+          emoji: '🐈',
+          options: [
+            { text: 'E & O', isCorrect: true },
+            { text: 'U & A', isCorrect: false }
+          ]
+        },
+        {
+          word: 'EPAL',
+          display: '_ P _ L',
+          emoji: '🍎',
+          options: [
+            { text: 'E & A', isCorrect: true },
+            { text: 'I & U', isCorrect: false }
+          ]
+        }
+      ],
+      'I': [
+        {
+          word: 'IKAN',
+          display: '_ K _ N',
+          emoji: '🐟',
+          options: [
+            { text: 'I & A', isCorrect: true },
+            { text: 'E & O', isCorrect: false }
+          ]
+        },
+        {
+          word: 'IBU',
+          display: '_ B _',
+          emoji: '👩‍🍼',
+          options: [
+            { text: 'I & U', isCorrect: true },
+            { text: 'A & O', isCorrect: false }
+          ]
+        },
+        {
+          word: 'PISANG',
+          display: 'P _ S _ NG',
+          emoji: '🍌',
+          options: [
+            { text: 'I & A', isCorrect: true },
+            { text: 'U & O', isCorrect: false }
+          ]
+        }
+      ],
+      'O': [
+        {
+          word: 'OTAK',
+          display: '_ T _ K',
+          emoji: '🧠',
+          options: [
+            { text: 'O & A', isCorrect: true },
+            { text: 'I & E', isCorrect: false }
+          ]
+        },
+        {
+          word: 'ORANG',
+          display: '_ R _ NG',
+          emoji: '🧑',
+          options: [
+            { text: 'O & A', isCorrect: true },
+            { text: 'U & I', isCorrect: false }
+          ]
+        },
+        {
+          word: 'BOTOL',
+          display: 'B _ T _ L',
+          emoji: '🍼',
+          options: [
+            { text: 'O & O', isCorrect: true },
+            { text: 'A & I', isCorrect: false }
+          ]
+        }
+      ],
+      'U': [
+        {
+          word: 'ULAR',
+          display: '_ L _ R',
+          emoji: '🐍',
+          options: [
+            { text: 'U & A', isCorrect: true },
+            { text: 'I & E', isCorrect: false }
+          ]
+        },
+        {
+          word: 'UBAT',
+          display: '_ B _ T',
+          emoji: '💊',
+          options: [
+            { text: 'U & A', isCorrect: true },
+            { text: 'E & O', isCorrect: false }
+          ]
+        },
+        {
+          word: 'BUKU',
+          display: 'B _ K _',
+          emoji: '📚',
+          options: [
+            { text: 'U & U', isCorrect: true },
+            { text: 'A & I', isCorrect: false }
+          ]
+        }
+      ]
+    };
+
+    const BOSS_DATA = [
+      {
+        word: 'RUMAH',
+        display: 'R _ M _ H',
+        hint: 'Tempat perlindungan keluarga kita.',
+        options: [
+          { text: 'U & A', isCorrect: true },
+          { text: 'I & O', isCorrect: false }
+        ]
+      },
+      {
+        word: 'KUCING',
+        display: 'K _ C _ NG',
+        hint: 'Haiwan berbulu manja yang suka cakap meow.',
+        options: [
+          { text: 'U & I', isCorrect: true },
+          { text: 'O & A', isCorrect: false }
+        ]
+      },
+      {
+        word: 'KERETA',
+        display: 'K _ R _ T _',
+        hint: 'Kenderaan darat mempunyai empat roda.',
+        options: [
+          { text: 'E & E & A', isCorrect: true },
+          { text: 'I & A & U', isCorrect: false }
+        ]
+      },
+      {
+        word: 'SEKOLAH',
+        display: 'S _ K _ L _ H',
+        hint: 'Tempat kita datang belajar bersama cikgu.',
+        options: [
+          { text: 'E & O & A', isCorrect: true },
+          { text: 'A & I & U', isCorrect: false }
+        ]
+      }
+    ];
+
+    // --- GAME ENGINE STATE ---
+    let state = {
+      playerName: "Ranger",
+      selectedAvatar: "🤖",
+      score: 0,
+      lives: 3,
+      completedPlanets: [],
+      currentPlanet: null,
+      currentQuestionIdx: 0,
+      bossHP: 5,
+      bossPlayerHP: 3,
+      bossQuestionIdx: 0
+    };
+
+    // --- VIRTUAL CODE DATABASE ---
+    const SIMULATED_FILES = {
+      'index.html': `<!-- index.html - Utama -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Misi Selamatkan Planet Vokal</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div id="game-container"></div>
+    <script src="game.js"><\/script>
+  </body>
+</html>`,
+      'style.css': `/* style.css - Gayaan Visual */
+body {
+  background: #020617;
+  color: #ffffff;
+  font-family: 'Fredoka', sans-serif;
+}
+.planet-ring {
+  border: 2px solid #6366f1;
+  border-radius: 50%;
+}`,
+      'game.js': `// game.js - Logik Semakan Pintar
+function checkAnswer(selectedOption) {
+  if (selectedOption.isCorrect) {
+    playCorrectSound();
+    increaseScore();
+    nextLevel();
+  } else {
+    playWrongSound();
+    deductHearts();
+  }
+}`
+    };
+
+    // --- SYSTEM FILE EXPLORER ACTIONS ---
+    function initFileExplorer() {
+      const fileButtons = document.querySelectorAll('.file-link');
+      const codeArea = document.getElementById('code-output-area');
+      const viewerTitle = document.getElementById('code-viewer-title');
+
+      fileButtons.forEach(btn => {
+        btn.onclick = () => {
+          AudioEngine.playClick();
+          fileButtons.forEach(b => b.classList.remove('font-bold', 'text-indigo-400'));
+          btn.classList.add('font-bold', 'text-indigo-400');
+          const targetFile = btn.getAttribute('data-file');
+          viewerTitle.innerText = targetFile;
+          
+          if (SIMULATED_FILES[targetFile]) {
+            codeArea.innerText = SIMULATED_FILES[targetFile];
+          } else {
+            codeArea.innerText = `/* Fail ${targetFile} sedang disimulasikan sebagai aset sistem binary. */`;
+          }
+        };
+      });
+    }
+
+    // --- GRAPHICS: PROCEDURAL STARS ---
+    function makeStars() {
+      const container = document.getElementById('galaxy-stars');
+      container.innerHTML = '';
+      const limit = window.innerWidth < 768 ? 35 : 90;
+      for (let i = 0; i < limit; i++) {
+        const star = document.createElement('div');
+        star.className = 'space-star animate-pulse';
+        const diameter = Math.random() * 2 + 1;
+        star.style.width = `${diameter}px`;
+        star.style.height = `${diameter}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.animationDuration = `${Math.random() * 3 + 1.5}s`;
+        container.appendChild(star);
+      }
+    }
+
+    // --- SCREEN UTILITIES ---
+    function switchScreen(id) {
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-galaxy-map').classList.add('hidden');
+      document.getElementById('screen-gameplay').classList.add('hidden');
+      document.getElementById('screen-boss-battle').classList.add('hidden');
+      document.getElementById('screen-game-over').classList.add('hidden');
+      document.getElementById('screen-certificate').classList.add('hidden');
+
+      document.getElementById(id).classList.remove('hidden');
+
+      // Sync header stats visibility
+      const statsBar = document.getElementById('live-stats-bar');
+      if (id === 'screen-welcome' || id === 'screen-certificate') {
+        statsBar.classList.add('hidden');
+      } else {
+        statsBar.classList.remove('hidden');
+      }
+    }
+
+    // --- LEADERBOARD LOGIC ---
+    function saveAndRenderLeaderboard() {
+      const listElement = document.getElementById('leaderboard-list');
+      listElement.innerHTML = '';
+      
+      const defaultHighscores = [
+        { name: "VokiBot", score: 120 },
+        { name: "Siti", score: 90 },
+        { name: "Danish", score: 70 }
+      ];
+
+      // Add current player score live
+      if (state.playerName) {
+        defaultHighscores.push({ name: state.playerName, score: state.score });
+      }
+
+      // Sort scores descending
+      defaultHighscores.sort((a, b) => b.score - a.score);
+
+      defaultHighscores.slice(0, 4).forEach((record, index) => {
+        const li = document.createElement('li');
+        li.className = "flex justify-between items-center py-1 border-b border-slate-800/50";
+        li.innerHTML = `<span>${index+1}. ${record.name}</span><span class="text-yellow-400 font-bold">${record.score}⭐</span>`;
+        listElement.appendChild(li);
+      });
+    }
+
+    // --- GAME ENGINE: LEVEL LOADERS ---
+    function loadPlanetLevel() {
+      const questions = PLANET_DATA[state.currentPlanet];
+      const q = questions[state.currentQuestionIdx];
+
+      document.getElementById('gameplay-planet-name').innerText = `Planet ${state.currentPlanet}`;
+      document.getElementById('gameplay-q-index').innerText = state.currentQuestionIdx + 1;
+      document.getElementById('gameplay-q-total').innerText = questions.length;
+
+      document.getElementById('gameplay-cue-emoji').innerText = q.emoji;
+
+      // Construct word displays
+      const wordContainer = document.getElementById('gameplay-word-display');
+      wordContainer.innerHTML = '';
+      q.display.split(' ').forEach(char => {
+        const item = document.createElement('span');
+        item.innerText = char;
+        if (char === '_') {
+          item.className = 'border-b-4 border-yellow-400 text-yellow-300 font-black px-1 animate-pulse';
+        } else {
+          item.className = 'border-b-4 border-slate-700 font-black px-1';
+        }
+        wordContainer.appendChild(item);
+      });
+
+      // Safely load and shuffle options mapping directly to correctness
+      const optionsContainer = document.getElementById('gameplay-options-grid');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "bg-slate-850 hover:bg-slate-800 text-white font-extrabold text-2xl py-6 rounded-2xl border-2 border-indigo-500/20 hover:border-indigo-500/60 transition duration-150 flex flex-col items-center justify-center transform active:scale-95";
+        btn.innerHTML = `<span class="text-3xl text-yellow-300 tracking-wide font-black">${opt.text}</span>`;
+        
+        btn.onclick = () => {
+          if (opt.isCorrect) {
+            handleAnswerResult(true);
+          } else {
+            handleAnswerResult(false);
+          }
+        };
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswerResult(isCorrect) {
+      if (isCorrect) {
+        AudioEngine.playCorrect();
+        state.score += 10;
+        showStatsFeedback(true);
+
+        // Flash screen green temporarily
+        document.body.classList.add('bg-emerald-950');
+        setTimeout(() => document.body.classList.remove('bg-emerald-950'), 300);
+
+        // Advance Question index
+        state.currentQuestionIdx++;
+        const questions = PLANET_DATA[state.currentPlanet];
+        if (state.currentQuestionIdx < questions.length) {
+          setTimeout(loadPlanetLevel, 600);
+        } else {
+          // Planet Saved completely!
+          state.completedPlanets.push(state.currentPlanet);
+          state.score += 20; // Bonus planet rescue score
+          saveAndRenderLeaderboard();
+          setTimeout(() => {
+            AudioEngine.playWin();
+            showGlobalToast(`Planet ${state.currentPlanet} Berjaya Diselamatkan!`, 'success');
+            updateMapScreenVisuals();
+            switchScreen('screen-galaxy-map');
+          }, 400);
+        }
+      } else {
+        AudioEngine.playWrong();
+        state.lives--;
+        showStatsFeedback(false);
+
+        // Flash screen red
+        document.body.classList.add('bg-rose-950');
+        setTimeout(() => document.body.classList.remove('bg-rose-950'), 300);
+
+        if (state.lives <= 0) {
+          endGame(false);
+        } else {
+          showGlobalToast("Jawapan salah! Sila teka semula.", 'error');
+        }
+      }
+      syncHeaderStats();
+    }
+
+    // --- GAME ENGINE: BOSS SYSTEM ---
+    function startBossLevel() {
+      state.bossHP = 5;
+      state.bossPlayerHP = 3;
+      state.bossQuestionIdx = 0;
+      switchScreen('screen-boss-battle');
+      syncBossUI();
+      loadBossQuestion();
+    }
+
+    function syncBossUI() {
+      document.getElementById('boss-player-hp-label').innerText = `HP: ${state.bossPlayerHP}/3`;
+      document.getElementById('boss-enemy-hp-label').innerText = `HP: ${state.bossHP}/5`;
+      
+      document.getElementById('boss-player-hp-bar').style.width = `${(state.bossPlayerHP / 3) * 100}%`;
+      document.getElementById('boss-enemy-hp-bar').style.width = `${(state.bossHP / 5) * 100}%`;
+    }
+
+    function loadBossQuestion() {
+      const q = BOSS_DATA[state.bossQuestionIdx];
+      document.getElementById('boss-meaning-hint').innerText = `Petunjuk: ${q.hint}`;
+
+      const displayContainer = document.getElementById('boss-word-display');
+      displayContainer.innerHTML = '';
+      q.display.split(' ').forEach(char => {
+        const item = document.createElement('span');
+        item.innerText = char;
+        if (char === '_') {
+          item.className = 'border-b-4 border-red-500 text-red-400 font-black px-1 animate-pulse';
+        } else {
+          item.className = 'border-b-4 border-slate-700 font-black px-1';
+        }
+        displayContainer.appendChild(item);
+      });
+
+      const optionsGrid = document.getElementById('boss-options-grid');
+      optionsGrid.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-2xl py-6 rounded-2xl border-2 border-red-500/20 hover:border-red-500/60 transition duration-150 flex flex-col items-center justify-center transform active:scale-95 shadow-md";
+        btn.innerHTML = `<span class="text-3xl text-red-400 font-black tracking-wide">${opt.text}</span>`;
+        
+        btn.onclick = () => {
+          if (opt.isCorrect) {
+            AudioEngine.playBossHit();
+            state.bossHP--;
+            state.score += 25;
+            syncBossUI();
+
+            if (state.bossHP <= 0) {
+              endGame(true);
+            } else {
+              state.bossQuestionIdx = (state.bossQuestionIdx + 1) % BOSS_DATA.length;
+              loadBossQuestion();
+            }
+          } else {
+            AudioEngine.playWrong();
+            state.bossPlayerHP--;
+            syncBossUI();
+
+            if (state.bossPlayerHP <= 0) {
+              endGame(false);
+            } else {
+              showGlobalToast("Raja Konsonan menyerang balas! Tekaan salah.", 'error');
+            }
+          }
+          syncHeaderStats();
+        };
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    // --- UPDATE MAP VISUALS (LOCK/UNLOCK BOSS) ---
+    function updateMapScreenVisuals() {
+      const planetBtns = document.querySelectorAll('.planet-selector-btn');
+      planetBtns.forEach(btn => {
+        const planetID = btn.getAttribute('data-planet');
+        const overlay = btn.querySelector('.planet-done-badge');
+        if (state.completedPlanets.includes(planetID)) {
+          overlay.classList.remove('hidden');
+        } else {
+          overlay.classList.add('hidden');
+        }
+      });
+
+      // Boss Unlock logic
+      const bossBtn = document.getElementById('btn-boss-gate');
+      const bossBadge = document.getElementById('boss-lock-tag');
+      if (state.completedPlanets.length === 5) {
+        state.bossLevelUnlocked = true;
+        bossBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        bossBadge.innerText = "AKTIF";
+        bossBadge.classList.remove('bg-yellow-400');
+        bossBadge.classList.add('bg-red-500', 'text-white', 'animate-pulse');
+      }
+    }
+
+    // --- GAME TERMINATION HANDLERS ---
+    function endGame(isSuccess) {
+      AudioEngine.stopBgm();
+      switchScreen('screen-game-over');
+
+      const icon = document.getElementById('over-icon-display');
+      const title = document.getElementById('over-title-display');
+      const desc = document.getElementById('over-desc-display');
+
+      if (isSuccess) {
+        AudioEngine.playWin();
+        icon.innerText = "🏆";
+        title.innerText = "MISI PENYELAMAT TAMAT!";
+        desc.innerText = "Syabas! Anda berjaya membebaskan kelima-lima planet dan mengembalikan melodi harmoni huruf vokal.";
+        document.getElementById('btn-claim-certificate').classList.remove('hidden');
+      } else {
+        AudioEngine.playWrong();
+        icon.innerText = "👽";
+        title.innerText = "RANGERS GAWAT!";
+        desc.innerText = "Sistem Suria Vokal kembali dikuasai konsonan jahat. Jom cuba sekali lagi untuk menyelamatkan galaksi!";
+        document.getElementById('btn-claim-certificate').classList.add('hidden');
+      }
+
+      // Stats card bindings
+      document.getElementById('summary-player-name').innerText = state.playerName;
+      document.getElementById('summary-score').innerText = `${state.score} Bintang`;
+      document.getElementById('summary-planets').innerText = `${state.completedPlanets.length} / 5 Planet`;
+    }
+
+    // --- DYNAMIC TOAST NOTIFICATIONS (Safe replacement for alerts) ---
+    function showGlobalToast(message, type = "success") {
+      const toast = document.createElement('div');
+      toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 px-6 py-3 rounded-2xl text-white font-extrabold text-xs shadow-2xl z-50 transition-all transform translate-y-4 duration-300 flex items-center gap-2 ${
+        type === 'success' ? 'bg-gradient-to-r from-emerald-500 to-green-600 border border-green-400' : 'bg-gradient-to-r from-rose-500 to-red-600 border border-red-400'
+      }`;
+      
+      const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+      toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4"></i><span>${message}</span>`;
+      
+      document.body.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => toast.classList.remove('translate-y-4'), 40);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        setTimeout(() => toast.remove(), 400);
+      }, 2000);
+    }
+
+    // --- VISUAL HEALTH FEEDBACK ON STATS BAR ---
+    function showStatsFeedback(isPositive) {
+      const statContainer = document.getElementById('live-stats-bar');
+      const targetClass = isPositive ? 'bg-emerald-950' : 'bg-rose-950';
+      statContainer.classList.add(targetClass);
+      setTimeout(() => statContainer.classList.remove(targetClass), 300);
+    }
+
+    // --- GENERAL SYNC CONTROLLERS ---
+    function syncHeaderStats() {
+      document.getElementById('stat-score').innerText = state.score;
+      document.getElementById('stat-lives').innerText = state.lives;
+      document.getElementById('stat-player-name').innerText = state.playerName;
+      document.getElementById('stat-avatar-icon').innerText = state.selectedAvatar;
+    }
+
+    // --- LOAD INTERACTION TRIGGERS ---
+    window.addEventListener('load', () => {
+      makeStars();
+      initFileExplorer();
+      lucide.createIcons();
+
+      // Avatar choices handler
+      const avatarOptions = document.querySelectorAll('.avatar-option');
+      avatarOptions.forEach(opt => {
+        opt.onclick = () => {
+          AudioEngine.playClick();
+          avatarOptions.forEach(o => {
+            o.classList.remove('border-indigo-500', 'bg-indigo-950/60');
+            o.classList.add('border-transparent', 'bg-slate-800/80');
+          });
+          opt.classList.remove('border-transparent', 'bg-slate-800/80');
+          opt.classList.add('border-indigo-500', 'bg-indigo-950/60');
+          state.selectedAvatar = opt.getAttribute('data-emoji');
+        };
+      });
+
+      // App Start Play Button
+      document.getElementById('btn-play-start').onclick = () => {
+        AudioEngine.playClick();
+        AudioEngine.playBgm();
+        
+        const rawName = document.getElementById('input-name').value.trim();
+        state.playerName = rawName || "Ranger Utama";
+        
+        syncHeaderStats();
+        switchScreen('screen-galaxy-map');
+        updateMapScreenVisuals();
+        saveAndRenderLeaderboard();
+      };
+
+      // Sound Engine Control
+      document.getElementById('btn-sound-toggle').onclick = () => {
+        AudioEngine.muted = !AudioEngine.muted;
+        const icon = document.getElementById('sound-icon');
+        if (AudioEngine.muted) {
+          icon.setAttribute('data-lucide', 'volume-x');
+          AudioEngine.stopBgm();
+        } else {
+          icon.setAttribute('data-lucide', 'volume-2');
+          AudioEngine.playBgm();
+        }
+        lucide.createIcons();
+      };
+
+      // File Explorer popup triggers
+      document.getElementById('btn-file-explorer').onclick = () => {
+        AudioEngine.playClick();
+        document.getElementById('modal-file-explorer').classList.remove('hidden');
+      };
+      
+      const closeFileExplorerFn = () => {
+        AudioEngine.playClick();
+        document.getElementById('modal-file-explorer').classList.add('hidden');
+      };
+      document.getElementById('btn-close-file-explorer').onclick = closeFileExplorerFn;
+      document.getElementById('btn-close-file-explorer-confirm').onclick = closeFileExplorerFn;
+
+      // Planet Selector binding
+      document.querySelectorAll('.planet-selector-btn').forEach(btn => {
+        btn.onclick = () => {
+          AudioEngine.playClick();
+          state.currentPlanet = btn.getAttribute('data-planet');
+          state.currentQuestionIdx = 0;
+          switchScreen('screen-gameplay');
+          loadPlanetLevel();
+        };
+      });
+
+      // Abort back to map button inside gameplay screen
+      document.getElementById('btn-abort-mission').onclick = () => {
+        AudioEngine.playClick();
+        switchScreen('screen-galaxy-map');
+      };
+
+      // Play Boss button gate
+      document.getElementById('btn-boss-gate').onclick = () => {
+        if (state.completedPlanets.length < 5) return;
+        AudioEngine.playClick();
+        startBossLevel();
+      };
+
+      // Main Sijil claim triggers
+      document.getElementById('btn-claim-certificate').onclick = () => {
+        AudioEngine.playClick();
+        switchScreen('screen-certificate');
+        document.getElementById('cert-display-name').innerText = state.playerName;
+        
+        // Populate local dynamic calendar date format
+        const today = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('cert-display-date').innerText = today.toLocaleDateString('ms-MY', options).toUpperCase();
+      };
+
+      // Exit Cert screens back to final stats
+      const exitCertFn = () => {
+        AudioEngine.playClick();
+        switchScreen('screen-game-over');
+      };
+      document.getElementById('btn-exit-cert').onclick = exitCertFn;
+      document.getElementById('btn-exit-cert-footer').onclick = exitCertFn;
+
+      // Print action button inside cert layout
+      document.getElementById('btn-print-action').onclick = () => {
+        AudioEngine.playClick();
+        window.print();
+      };
+
+      // Full reset logic
+      document.getElementById('btn-restart-app').onclick = () => {
+        AudioEngine.playClick();
+        location.reload();
+      };
+    });
+
+    window.addEventListener('resize', makeStars);
+  </script>
+</body>
+</html>
